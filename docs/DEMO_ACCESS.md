@@ -1,6 +1,6 @@
 # Presenting to the clinic
 
-Open `/demo`. Each role has one button and no password. Everything there is fictional, including the dentist "Dr. Demo Associate" and the registration number DEMO-0000.
+Open https://smile-plus-dental-clinic-azure.vercel.app/demo. Each role has one button and no password. Everything there is fictional, including the dentist "Dr. Demo Associate" and the registration number DEMO-0000.
 
 ## A ten-minute walk-through
 

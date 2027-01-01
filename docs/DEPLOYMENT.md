@@ -16,6 +16,14 @@ Vercel for the application, Supabase (Mumbai) for the database.
 | `SITE_URL` | the Vercel address |
 | `DEMO_ACCESS_CODE` | optional code for the dashboards |
 
+The current preview is https://smile-plus-dental-clinic-azure.vercel.app.
+
+- Vercel can deploy by itself after each push only if its GitHub app can see the repository. If the Vercel account is linked to a different GitHub account, install the Vercel app on the owner's account, or start each deployment by hand.
+- Supabase has more than one pooler address (`aws-0-…`, `aws-1-…`). Copy it from the project's *Connect* panel. "Tenant or user not found" means the wrong one.
+- Use a separate database login with rights on the `public` schema only, not `postgres`.
+- The first build takes about 7 minutes, because it loads the fictional records from another continent. Later ones take about 1 minute.
+- Supabase pauses a free project after a period without use. Restore it in the Supabase dashboard before a presentation.
+
 3. Deploy. The build creates the tables and adds the fictional records. The preview asks search engines not to index it.
 
 Vercel's Hobby plan is for non-commercial use. Use a paid plan for the clinic's live site.

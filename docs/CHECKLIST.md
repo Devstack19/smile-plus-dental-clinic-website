@@ -26,4 +26,4 @@ Done means built and tested unless a note says otherwise.
 | 20 | Search and speed | Built | Speed not measured on real hosting |
 | 21 | Presentation mode | Done | |
 | 22 | Testing | Done | |
-| 23 | Live preview link | **Not done** | Needs hosting, see DEPLOYMENT.md |
+| 23 | Live preview link | Done | https://smile-plus-dental-clinic-azure.vercel.app (fictional data) |

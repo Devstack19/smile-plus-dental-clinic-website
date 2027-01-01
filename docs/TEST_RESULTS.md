@@ -29,6 +29,12 @@ Run on 1 January 2027 against the production build, on two local databases: one 
 - Cached content could be shared between two databases served from one build.
 - Compliance page too wide on phones, and unlabelled controls.
 
+- On Supabase's shared connection server, pages with many queries waited forever. Found on the first online deployment.
+
+## On the online preview
+
+Checked in Chromium after the fix: booking, reception confirming it, administrator, dentist and patient screens, both PDF types, the Gujarati home page on a phone size, and the reset. No server errors.
+
 ## Not tested
 
 - **Real WhatsApp, SMS, email and Razorpay.** No accounts were available.
