@@ -2,14 +2,17 @@ import postgres from "postgres";
 
 type G = typeof globalThis & { __sql?: postgres.Sql };
 const g = globalThis as G;
+/** Supabase's shared transaction pooler. It rejects named statements, and stalls when several queries share one connection at once. */
+const pooled = /pooler\.supabase\.com/.test(process.env.DATABASE_URL ?? "");
 
 /** Parameterised SQL client. Every `${value}` is bound, never interpolated. */
 export const sql: postgres.Sql =
   g.__sql ??
   postgres(process.env.DATABASE_URL ?? "postgres://unset:unset@127.0.0.1:1/unset", {
-    max: process.env.VERCEL ? 3 : 10,
+    max: process.env.VERCEL ? 5 : 10,
+    ...(pooled ? { max_pipeline: 1 } : {}),
     idle_timeout: 20,
-    prepare: !/pooler\.supabase\.com/.test(process.env.DATABASE_URL ?? ""), // transaction poolers reject named statements
+    prepare: !pooled,
     ssl: /supabase\.(com|co)/.test(process.env.DATABASE_URL ?? "") ? "require" : undefined,
     onnotice: () => {},
     types: {
