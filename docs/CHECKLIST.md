@@ -5,9 +5,10 @@ Done means built and tested unless a note says otherwise.
 | # | Section | State | Note |
 | --- | --- | --- | --- |
 | 1 | Research and clinic configuration | Done | Sources and conflicts in the dashboard under Compliance |
-| 2 | Photographs and branding | **Waiting for clinic** | Logo and sculpture used. Wall, interior and certificate photographs not received. |
+| 2 | Photographs and branding | **Waiting for clinic** | Logo and sculpture used. Wall, interior, certificate and portrait photographs not received. Their places are built and appear when a photo is uploaded. |
 | 3 | Visual design | Done | |
-| 4 | Animation | Done | Respects reduced motion |
+| 4 | Animation | Done | GSAP, Motion and Lenis. Respects reduced motion |
+| 4a | 3D teaching models | Done | **Wording and anatomy need the dentist’s review** |
 | 5 | Public pages | Done | 24 listed pages. Eleven more treatments drafted, hidden until confirmed. |
 | 6 | Home page | Done | |
 | 7 | Booking | Done | |

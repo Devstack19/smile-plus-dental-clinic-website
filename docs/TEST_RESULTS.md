@@ -7,7 +7,7 @@ Run on 1 January 2027 against the production build, on two local databases: one 
 | Type check, lint, production build | Pass |
 | Unit tests | 10 of 10 |
 | Database tests, including simultaneous bookings | 7 of 7 |
-| Browser tests (Chromium) | 30 of 30 |
+| Browser tests (Chromium) | 40 of 40 |
 
 ## What the browser tests cover
 
@@ -20,6 +20,10 @@ Run on 1 January 2027 against the production build, on two local databases: one 
 - **Live mode:** no demonstration entry, lockout, two-step sign-in, portal invitation.
 - **Every public page in three languages:** loads, no sideways scrolling on a phone, own title, no WCAG 2.2 A or AA violation found by axe.
 - **Every staff and portal screen:** the same checks on phone and desktop.
+- **3D models:** every model and step in three languages, naming a part, keyboard turning, and the picture fallback without WebGL.
+- **Motion:** with effects on, nothing on the home page stays hidden after scrolling.
+- **New booking parts:** earliest free times, taken times, step marker clear of the header, details kept when the language changes and never written to browser storage.
+- **Picture viewer, phone bar, confirming from the overview.**
 - **Links:** every internal link resolves. Error pages work. Demonstration reset works.
 
 ## Found and fixed during testing
@@ -30,6 +34,14 @@ Run on 1 January 2027 against the production build, on two local databases: one 
 - Compliance page too wide on phones, and unlabelled controls.
 
 - On Supabase's shared connection server, pages with many queries waited forever. Found on the first online deployment.
+
+- While a picture was zoomed in, the previous and next buttons did not respond.
+- Changing language during booking lost the name and mobile number.
+- In reduced-motion mode some 3D parts were drawn off screen.
+
+## Measured on the test machine
+
+180 page views (20 pages, 3 languages, 360, 820 and 1180 px wide): no sideways scrolling and no failed page. Home page layout shift: 0. Download before scrolling on a phone: about 0.5 MB, without the 3D library, which loads when a model comes near the screen.
 
 ## On the online preview
 

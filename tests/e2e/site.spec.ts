@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { enter, person } from "./helpers";
-const PAGES = ["", "/about", "/doctor", "/qualifications", "/treatments", "/treatments/root-canal-treatment", "/treatments/dental-implants", "/treatments/cosmetic-dentistry", "/patient-information", "/gallery", "/book", "/appointment-status", "/charges", "/faq", "/articles", "/articles/brushing-well", "/feedback", "/contact", "/privacy", "/terms", "/patient-rights", "/registrations", "/cancellation-policy", "/portal/login"];
+const PAGES = ["", "/about", "/doctor", "/qualifications", "/tooth-in-3d", "/treatments", "/treatments/root-canal-treatment", "/treatments/dental-implants", "/treatments/cosmetic-dentistry", "/patient-information", "/gallery", "/book", "/appointment-status", "/charges", "/faq", "/articles", "/articles/brushing-well", "/feedback", "/contact", "/privacy", "/terms", "/patient-rights", "/registrations", "/cancellation-policy", "/portal/login"];
 const axe = async (p: Page, u: string) => { const r = await new AxeBuilder({ page: p as never }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude("iframe").analyze(); expect(r.violations.map((v) => `${u} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]); };
 const wide = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 for (const l of ["en", "gu", "hi"]) test(`every public page in ${l}: loads, fits a phone, is accessible, has its own title`, async ({ browser }) => {

@@ -2,7 +2,7 @@ import { sql, pgCode, nextNumber, type Tx } from "./db";
 import { bookingReference } from "./crypto";
 import { enqueue } from "./notify";
 import { getBookingSettings } from "./settings";
-import { slotsForDate, type Schedule } from "./slots";
+import { dayTimes, slotsForDate, type Schedule } from "./slots";
 import { addDays, fmtDate, fmtTime, fromIst, istDate, istTime, type Loc } from "./time";
 
 export type BookingErrorCode = "slot_taken" | "duplicate" | "too_many" | "unavailable" | "too_late";
@@ -34,6 +34,15 @@ export async function availability(doctorId: string, treatmentId: string, from: 
   const out: Record<string, string[]> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) out[d] = slotsForDate(d, s);
   return out;
+}
+
+/** The same range with times that are already booked, so the public calendar can show a full day as full, not closed. */
+export async function openings(doctorId: string, treatmentId: string, from: string, to: string) {
+  const s = await loadSchedule(sql, doctorId, treatmentId, from, to);
+  if (!s) throw new BookingError("unavailable");
+  const slots: Record<string, string[]> = {}, taken: Record<string, string[]> = {};
+  for (let d = from; d <= to; d = addDays(d, 1)) { const x = dayTimes(d, s); slots[d] = x.free; if (x.taken.length) taken[d] = x.taken; }
+  return { slots, taken };
 }
 
 /** Serialises every write to one dentist's day. The exclusion constraint is the second, independent guard. */

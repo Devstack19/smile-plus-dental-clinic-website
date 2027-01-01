@@ -5,6 +5,7 @@ import { clinic } from "@/config/clinic";
 import { Icon } from "@/components/ui/icons";
 import { fmtDateLong, fmtDateTime, fmtTime } from "@/lib/time";
 import { pick, type Locale, type Messages } from "@/i18n";
+import { Track } from "./booking-wizard";
 import { errText, Field } from "./form-bits";
 import { Calendar, Times, useSlots } from "./slot-picker";
 
@@ -17,7 +18,7 @@ export function StatusPill({ status, m }: { status: string; m: Messages }) {
 export function MovePicker({ m, locale, doctorId, treatmentId, maxDate, busy, version, onMove }: { m: Messages; locale: Locale; doctorId: string; treatmentId: string; maxDate: string; busy: boolean; version: number; onMove: (date: string, time: string) => void }) {
   const s = useSlots(doctorId, treatmentId, version), [date, setDate] = useState(""), [time, setTime] = useState("");
   return <div className="grid gap-8"><Calendar m={m} locale={locale} s={s} value={date} maxDate={maxDate} onPick={(d) => { setDate(d); setTime(""); }} />
-    {date && <div><p className="mb-4 text-lg font-semibold">{fmtDateLong(date, locale)}</p><Times m={m} locale={locale} times={s.slots[date] ?? []} loading={s.loading} value={time} onPick={setTime} /></div>}
+    {date && <div><p className="mb-4 text-lg font-semibold">{fmtDateLong(date, locale)}</p><Times m={m} locale={locale} times={s.slots[date] ?? []} taken={s.taken[date]} loading={s.loading} value={time} onPick={setTime} /></div>}
     {time && <button type="button" className="btn btn-metal justify-self-start" disabled={busy} onClick={() => onMove(date, time)}>{m.status.moveTo}</button>}</div>;
 }
 export function CancelDialog({ m, busy, onCancel, triggerClass = "btn btn-line" }: { m: Messages; busy: boolean; onCancel: (reason: string) => void; triggerClass?: string }) {
@@ -52,6 +53,7 @@ export function StatusManager({ m, locale, initialRef, maxDate, noticeHours }: {
           <div className="mt-6 flex flex-wrap gap-3">{open && !late && <><button type="button" className="btn btn-line" aria-expanded={move} onClick={() => setMove(!move)}>{s.reschedule}</button><CancelDialog m={m} busy={busy} onCancel={(reason) => change({ cancel: true, reason }, s.cancelled)} /></>}<a className="btn btn-line" href={a.pdf}><Icon name="download" />{m.booking.downloadPdf}</a><a className="btn btn-line" href={clinic.google.directionsUrl} target="_blank" rel="noopener"><Icon name="pin" />{m.common.directions}</a></div>
           {open && late && <p className="mt-5">{s.tooLate}</p>}
           {open && move && <section className="mt-9"><h3 className="mb-5 text-2xl">{s.pickNew}</h3><MovePicker m={m} locale={locale} doctorId={a.doctor_id} treatmentId={a.treatment_id} maxDate={maxDate} busy={busy} version={v} onMove={(date, time) => change({ date, time }, s.rescheduled)} /></section>}
+          {open && <section className="mt-10"><h3 className="mb-5 text-2xl">{m.x.after.title}</h3><Track m={m} status={a.status} when={`${fmtDateLong(new Date(a.starts_at), locale)}, ${fmtTime(new Date(a.starts_at), locale)}`} /></section>}
           <section className="mt-10"><h3 className="text-2xl">{s.history}</h3><ol className="mt-3 border-l-2 border-gold pl-5">{a.events.map((e, i) => <li key={i} className="py-1.5"><span lang="en" className="first-letter:uppercase inline-block">{e.event}</span> <span className="text-ink-soft">{fmtDateTime(new Date(e.created_at), locale)}</span></li>)}</ol></section></article>}
       </div>
     </div>

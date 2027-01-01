@@ -4,7 +4,7 @@ Three items below are already shown because they came from your brief: **BDS**, 
 
 ## Please send
 
-1. **The photographs.** The two files we received are cut-out images: the Smile Plus wordmark and the tooth sculpture. The wall photograph, the marble interior and the May 2023 certificate described in the brief were not among them. The gallery shows the two brand pieces, and no stock photo is passed off as the clinic.
+1. **The photographs.** The two files we received are cut-out images: the Smile Plus wordmark and the tooth sculpture. The wall photograph, the marble interior and the May 2023 certificate described in the brief were not among them. The gallery shows the two brand pieces, and no stock photo is passed off as the clinic. When they arrive, add them under Website → Gallery and choose the kind: **Dentist’s portrait** appears on the home and doctor pages, **Certificate** in the zoomable viewer on the qualifications page, and four or more **Room in the clinic tour** pictures open the clinic tour.
 2. **Dr. Dewani's registration certificate.** Kivi Health shows "M123", which looks like a placeholder. We have not used it.
 3. **Degree certificate.** BDS is shown. The college and year on Kivi Health are not shown until you confirm.
 4. **Clinical establishment registration**, or confirmation that you have applied. The deadline is **30 April 2027**.
@@ -29,3 +29,7 @@ Three items below are already shown because they came from your brief: **BDS**, 
 ## Needs your written go-ahead
 
 Entering real patient records, sending real messages, accepting real payments, and publishing the live site. Gujarati and Hindi medical and legal text needs review by a fluent clinician and a lawyer first.
+
+## 3D teaching models
+
+The dentist should check the models and their text at `/en/tooth-in-3d` in all three languages. They are simplified, not to scale, and say so on the page. The text is in `src/i18n/extra.ts`.

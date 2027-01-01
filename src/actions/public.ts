@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { clientIp } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { audit, visitor } from "@/lib/audit";
-import { availability, BookingError, cancelBooking, createBooking, rescheduleBooking } from "@/lib/booking";
+import { BookingError, openings, cancelBooking, createBooking, rescheduleBooking } from "@/lib/booking";
 import { dispatch } from "@/lib/notify";
 import { isDemo } from "@/lib/env";
 import { normalisePhone } from "@/lib/phone";
@@ -37,7 +37,7 @@ export async function getAvailability(doctorId: string, treatmentId: string, fro
     const v = z.object({ doctorId: id, treatmentId: id, from: date, days: z.number().int().min(1).max(42) }).safeParse({ doctorId, treatmentId, from, days });
     if (!v.success) return fail("unavailable");
     if (!(await rateLimit(`avail:${await clientIp()}`, 120, 60))) return fail("rate");
-    return { ok: true as const, slots: await availability(doctorId, treatmentId, from, addDays(from, days - 1)) };
+    return { ok: true as const, ...(await openings(doctorId, treatmentId, from, addDays(from, days - 1))) };
   });
 }
 

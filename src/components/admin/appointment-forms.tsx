@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { findPatients, staffBook, staffCancel, staffMove, staffSlots, staffStatus } from "@/actions/appointments";
 import { Calendar, Times, useSlots } from "@/components/site/slot-picker";
-import en from "@/i18n/en";
+import { messages } from "@/i18n";
 import { fmtDateLong } from "@/lib/time";
 import { ActionButton, useRun } from "./ui";
+const en = messages("en");
 type Opt = { id: string; label: string };
 type Pt = { id: string; name: string; phone: string; patient_no: string };
 export function PatientSearch({ value, onPick }: { value: Pt | null; onPick: (p: Pt | null) => void }) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { clinic } from "@/config/clinic";
 import { Icon } from "@/components/ui/icons";
 import { CopyAddress } from "./shell";
+import { Words } from "./words";
 import { fmtTime, istDate, weekdayName, weekdayOf } from "@/lib/time";
 import type { Locale, Messages } from "@/i18n";
 
@@ -12,7 +13,7 @@ export function PageHead({ title, lead, children }: { title: string; lead?: stri
     <section className="marble border-b border-rule">
       <div className="bg-gradient-to-r from-white-warm/95 via-white-warm/80 to-white-warm/10">
         <div className="wrap pb-12 pt-14 md:pb-16 md:pt-20">
-          <h1 className="max-w-3xl text-[clamp(2.4rem,5vw,3.9rem)]">{title}</h1>
+          <h1 className="max-w-3xl text-[clamp(2.4rem,5vw,4.1rem)]"><Words className="words-now">{title}</Words></h1>
           {lead && <p className="prose-w mt-5 text-xl leading-relaxed text-ink-soft">{lead}</p>}
           {children && <div className="mt-8">{children}</div>}
         </div>
