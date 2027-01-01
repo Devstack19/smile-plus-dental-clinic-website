@@ -1,0 +1,2 @@
+"use client";
+export default function E({ reset }: { error: Error; reset: () => void }) { return <div role="alert" className="max-w-xl py-16"><h1 className="text-4xl">This page could not be loaded</h1><p className="mt-3 text-lg">Nothing was changed. Try again, and if it keeps happening tell whoever maintains the system what you were doing.</p><button className="btn btn-metal mt-6" onClick={reset}>Try again</button></div>; }

@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cell, Head } from "@/components/admin/bits";
+import { Icon } from "@/components/ui/icons";
+import { requireStaff } from "@/lib/auth";
+import { listRows, PAGE, parseQuery } from "@/lib/list";
+import { can } from "@/lib/permissions";
+import { getResource } from "@/lib/resources";
+type P = { params: Promise<{ resource: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+export async function generateMetadata({ params }: P) { return { title: getResource((await params).resource)?.title ?? "Not found" }; }
+export default async function Page({ params, searchParams }: P) {
+  const { resource } = await params, r = getResource(resource); if (!r) notFound();
+  const u = await requireStaff(r.cap), q = parseQuery(r, await searchParams), { rows, total } = await listRows(r, q);
+  const pages = Math.max(1, Math.ceil(total / PAGE)), writable = can(u, r.write ?? r.cap);
+  const url = (o: Record<string, string | number | undefined>, base = `/admin/r/${resource}`) => { const s = new URLSearchParams(); for (const [k, v] of Object.entries({ q: q.q, sort: q.sort, dir: q.desc ? "desc" : "asc", from: q.from, to: q.to, ...q.filters, ...o })) if (v) s.set(k, String(v)); return `${base}?${s}`; };
+  const link = (row: Record<string, unknown>) => (r.href ? r.href.replace(/:(\w+)/, (_, k) => String(row[k])) : r.edit && writable ? `/admin/r/${resource}/${row.id}` : null);
+  const filtered = q.q || q.from || q.to || Object.keys(q.filters).length;
+  return <><Head title={r.title} lead={r.lead}>{writable && (r.newHref || r.create) && <Link href={r.newHref ?? `/admin/r/${resource}/new`} className="btn btn-metal btn-sm">{`Add ${r.one}`}</Link>}{total > 0 && <a className="btn btn-line btn-sm" href={url({}, `/api/export/${resource}`)}><Icon name="download" size={18} />Export CSV</a>}</Head>
+    <form className="mb-5 flex flex-wrap items-end gap-3" role="search"><input type="hidden" name="sort" value={q.sort} /><input type="hidden" name="dir" value={q.desc ? "desc" : "asc"} />
+      {r.search.length > 0 && <div className="field min-w-56 flex-1 max-w-sm"><label htmlFor="q">Search</label><input id="q" name="q" type="search" defaultValue={q.q} className="input" /></div>}
+      {(r.filters || r.dateRange) && <input type="checkbox" id="more" aria-label="Show filters" defaultChecked={!!(q.from || q.to || Object.keys(q.filters).length)} className="peer sr-only md:hidden" />}{(r.filters || r.dateRange) && <label htmlFor="more" aria-hidden="true" className="btn btn-line cursor-pointer md:hidden peer-focus-visible:outline-3 peer-focus-visible:outline-sage-ink">Filters</label>}
+      <div className="hidden flex-wrap items-end gap-3 peer-checked:flex md:flex">{r.filters?.map((f) => <div key={f.key} className="field"><label htmlFor={`x-${f.key}`}>{f.label}</label><select id={`x-${f.key}`} name={f.key} defaultValue={q.filters[f.key] ?? ""} className="input"><option value="">All</option>{Object.entries(f.options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>)}
+      {r.dateRange && <><div className="field"><label htmlFor="from">From</label><input id="from" name="from" type="date" className="input" defaultValue={q.from} /></div><div className="field"><label htmlFor="to">To</label><input id="to" name="to" type="date" className="input" defaultValue={q.to} /></div></>}</div>
+      {(r.search.length > 0 || r.filters) && <button className="btn btn-line">Apply</button>}{filtered ? <Link href={`/admin/r/${resource}`} className="btn btn-quiet">Clear</Link> : null}</form>
+    {rows.length ? <><div className="overflow-x-auto rounded-2xl border border-rule bg-white" tabIndex={0} role="region" aria-label={r.title}><table className="w-full text-left"><thead><tr className="border-b border-rule bg-marble/50">{r.columns.map((c) => { const on = q.sort === c.key, num = c.type === "money" || c.type === "number"; return <th key={c.key} scope="col" aria-sort={on ? (q.desc ? "descending" : "ascending") : undefined} className={`whitespace-nowrap px-4 py-2.5 font-semibold ${num ? "text-right" : ""}`}><Link href={url({ sort: c.key, dir: on && !q.desc ? "desc" : "asc" })} className="inline-flex items-center gap-1 hover:underline">{c.label}{on && <Icon name="down" size={16} className={q.desc ? "" : "rotate-180"} />}</Link></th>; })}</tr></thead>
+      <tbody>{rows.map((row) => { const to = link(row); return <tr key={String(row.id)} className="border-b border-rule last:border-0 hover:bg-[#fbf7ee]">{r.columns.map((c, i) => { const num = c.type === "money" || c.type === "number"; return <td key={c.key} className={`px-4 py-2.5 align-top ${num ? "text-right tabular-nums" : ""} ${["datetime", "date", "phone", "time"].includes(c.type ?? "") ? "whitespace-nowrap tabular-nums" : c.key === "patient" || c.key === "name" ? "min-w-36" : ""}`}>{i === 0 && to ? <Link href={to} className="link">{cell(c, row[c.key])}</Link> : cell(c, row[c.key])}</td>; })}</tr>; })}</tbody></table></div>
+      <nav aria-label="Pages" className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-ink-soft">{(q.page - 1) * PAGE + 1}–{Math.min(q.page * PAGE, total)} of {total}</p>{pages > 1 && <div className="flex items-center gap-2">{q.page > 1 ? <Link className="btn btn-line btn-sm" href={url({ page: q.page - 1 })}>Previous</Link> : null}<span>Page {q.page} of {pages}</span>{q.page < pages ? <Link className="btn btn-line btn-sm" href={url({ page: q.page + 1 })}>Next</Link> : null}</div>}</nav></>
+      : <div className="rounded-2xl border border-dashed border-[#b5ae9e] px-6 py-14 text-center"><p className="font-display text-2xl">{filtered ? "Nothing matches these filters" : "Nothing here yet"}</p><p className="mt-2 text-ink-soft">{filtered ? "Change or clear the filters to see more." : r.empty ?? (r.create ? `Add the first ${r.one} to begin.` : "")}</p></div>}</>;
+}
